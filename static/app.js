@@ -51,8 +51,21 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('commandInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') handleCommand();
   });
+  initCookieConsent();
   showLandingHint();
 });
+
+function initCookieConsent() {
+  const banner = document.getElementById('cookieConsent');
+  const btn = document.getElementById('acceptCookies');
+  if (!localStorage.getItem('cookieConsentAccepted')) {
+    banner.style.display = 'flex';
+  }
+  btn.onclick = () => {
+    localStorage.setItem('cookieConsentAccepted', 'true');
+    banner.style.display = 'none';
+  };
+}
 
 function showLandingHint() {
   const grid = document.getElementById('resultsGrid');
@@ -191,7 +204,23 @@ function renderCards() {
   }
 
   empty.style.display = 'none';
-  grid.innerHTML = filtered.map((r, i) => buildCard(r, i)).join('');
+  
+  let html = '';
+  filtered.forEach((r, i) => {
+    html += buildCard(r, i);
+    // Inject an ad every 6 items
+    if ((i + 1) % 6 === 0) {
+      html += buildAdCard(i);
+    }
+  });
+  grid.innerHTML = html;
+
+  // Initialize ads if they were injected
+  if (window.adsbygoogle) {
+    document.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])').forEach(el => {
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    });
+  }
 
   // Also render high-risk section
   const hrGrid = document.getElementById('highRiskGrid');
@@ -293,6 +322,19 @@ function buildCard(r, idx) {
       <span>Mkt Cap: <strong>${esc(r.market_cap || 'N/A')}</strong> · ${esc(a.analyzed_at || '')}</span>
       <a class="card-link" href="${esc(r.url || '#')}" target="_blank" rel="noopener">Screener →</a>
     </div>
+  </div>`;
+}
+
+function buildAdCard(idx) {
+  return `
+  <div class="company-card ad-card" style="animation-delay:${idx * 50}ms">
+    <div style="color:var(--muted);font-size:0.7rem;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em">Advertisement</div>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-format="fluid"
+         data-ad-layout-key="-fb+5w+4e-db+86"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"></ins>
   </div>`;
 }
 

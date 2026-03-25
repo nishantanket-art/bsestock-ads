@@ -12,6 +12,18 @@ from data_fetcher import get_promoter_sellers
 from analyzer import analyze_all, generate_ai_insights
 
 app = Flask(__name__)
+# AdSense required pages
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+@app.route("/about")   # ✅ ADD THIS LINE
+def about():
+    return render_template("about.html")
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html")
 
 # ── Global in-memory cache
 _cache = {
